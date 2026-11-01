@@ -14,6 +14,6 @@
   ];
 
   programs.zsh.shellAliases = {
-    hms = "home-manager switch --flake '~/projects/dotfiles/home-manager#cr@mac'";
+    hms = "home-manager switch --flake $HOME'/projects/dotfiles/home-manager#cr@mac'";
   };
 }

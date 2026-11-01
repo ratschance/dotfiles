@@ -69,12 +69,12 @@
     yaml-language-server
     yq-go
     (pkgs.bun.overrideAttrs (oldAttrs: rec {
-      version = "1.3.14";
+      version = "1.4.4";
       src = pkgs.fetchurl {
         url = "https://github.com/oven-sh/bun/releases/download/bun-v${version}/bun-${if pkgs.stdenv.hostPlatform.isDarwin then "darwin" else "linux"}-${if pkgs.stdenv.hostPlatform.isAarch64 then "aarch64" else "x64"}.zip";
         sha256 = {
-          "aarch64-darwin" = "sha256-2LliIYKK1vl6x6wKt+lYcjQa92MAHogD6CZ2UsJlJiA=";
-          "x86_64-linux" = "sha256-lR7iruhV8IWVruxiJSJqKY0/6oOj3NZGXAnLzN9+hI8=";
+          "aarch64-darwin" = "sha256-wkDX8My5DCY6hJ/NsJt+5iYw2SE0jtaq/ahrnVd7xRA=";
+          # "x86_64-linux" = "sha256-lR7iruhV8IWVruxiJSJqKY0/6oOj3NZGXAnLzN9+hI8=";
         }.${pkgs.stdenv.hostPlatform.system} or pkgs.lib.fakeSha256;
       };
     }))
