@@ -74,7 +74,7 @@
         url = "https://github.com/oven-sh/bun/releases/download/bun-v${version}/bun-${if pkgs.stdenv.hostPlatform.isDarwin then "darwin" else "linux"}-${if pkgs.stdenv.hostPlatform.isAarch64 then "aarch64" else "x64"}.zip";
         sha256 = {
           "aarch64-darwin" = "sha256-wkDX8My5DCY6hJ/NsJt+5iYw2SE0jtaq/ahrnVd7xRA=";
-          # "x86_64-linux" = "sha256-lR7iruhV8IWVruxiJSJqKY0/6oOj3NZGXAnLzN9+hI8=";
+          "x86_64-linux" = "sha256-v4zL+ysLgBWeD5ptFcVTF63YB3U028YTCj7bUvzLOVw=";
         }.${pkgs.stdenv.hostPlatform.system} or pkgs.lib.fakeSha256;
       };
     }))
