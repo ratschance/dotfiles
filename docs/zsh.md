@@ -18,5 +18,7 @@ Example: `mv *.{md,txt} docs/`
 `fc` - edit history; `r` - repeat last command
 
 ## Custom
+`gc` - preview cleanup candidates after `git fetch --prune`. Git may refuse to remove some worktrees.
+`gc --apply` - remove linked worktrees and force-delete branches with gone upstreams, even if unmerged. Skips the current branch and keeps branches if worktree removal fails. Ignored files can be deleted.
 `Ctrl+G` - edit current command in `$EDITOR`
 `Ctrl+Shift+/` - show this cheatsheet

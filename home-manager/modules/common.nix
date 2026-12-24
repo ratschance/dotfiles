@@ -217,6 +217,31 @@
       bindkey -M main '^G' edit-command-line
       bindkey -M main '^[.' insert-last-word
 
+      gc() {
+        emulate -L zsh
+        setopt pipefail
+        local branch tree state failed=0
+        if (( $# )) && [[ $# != 1 || $1 != --apply ]]; then
+          print -u2 'usage: gc [--apply]'
+          return 2
+        fi
+
+        LC_ALL=C git for-each-ref --format='%(refname:lstrip=2)%00%(worktreepath)%00%(HEAD)%(upstream:track)' refs/heads |
+          while IFS= read -r -d $'\0' branch && IFS= read -r -d $'\0' tree && IFS= read -r state; do
+            # HEAD is a space for other branches and '*' for the current branch.
+            [[ $state == ' [gone]' ]] || continue
+            if (( $# == 0 )); then
+              [[ -z $tree ]] || print -r -- "Would remove worktree: $tree"
+              print -r -- "Would force-delete branch: $branch"
+            elif [[ -z $tree ]] || git worktree remove -- "$tree"; then
+              git branch -D -- "$branch" || failed=1
+            else
+              failed=1
+            fi
+          done || return 1
+        return $failed
+      }
+
       zsh-cheatsheet() {
         zle -I
         command bat --paging=always --style=plain "$HOME/.config/zsh.md"
