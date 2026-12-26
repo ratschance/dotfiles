@@ -31,7 +31,6 @@
     fzf
     gh
     ghostscript
-    git
     go
     gofumpt
     gopls
@@ -102,7 +101,38 @@
     ".config/zsh.md".source = lib.mkDefault ../../docs/zsh.md;
   };
 
+  programs.git = {
+    enable = true;
+    settings = {
+      # Keep identity in each machine's ~/.gitconfig.
+      user.useConfigOnly = true;
+      core.editor = "nvim";
+      core.excludesFile = "~/.gitignore";
+      init.defaultBranch = "main";
+      fetch.prune = true;
+      push.autoSetupRemote = true;
+      merge.conflictStyle = "zdiff3";
+      rerere.enabled = true;
+      diff.algorithm = "histogram";
+      branch.sort = "-committerdate";
+
+      alias = {
+        pa = "pull --all --prune";
+        cm = "commit";
+        rc = "rebase --continue";
+        can = "commit --amend --no-edit";
+        ca = "commit --amend";
+        st = "status";
+      };
+    };
+  };
+
   programs.starship = {
+    enable = true;
+    enableZshIntegration = true;
+  };
+
+  programs.zoxide = {
     enable = true;
     enableZshIntegration = true;
   };
@@ -183,6 +213,10 @@
       # Sensible setopts
       setopt AUTO_CD
       setopt AUTO_PUSHD
+      setopt PUSHD_IGNORE_DUPS
+      setopt PUSHD_SILENT
+      setopt PUSHD_MINUS
+      setopt HIST_VERIFY
       setopt EXTENDED_GLOB
       setopt INTERACTIVE_COMMENTS
 
@@ -216,6 +250,37 @@
       zle -N edit-command-line
       bindkey -M main '^G' edit-command-line
       bindkey -M main '^[.' insert-last-word
+
+      gws() {
+        local entry tree choice
+        # Branch names can't contain tabs; worktree paths can even contain newlines.
+        IFS= read -r -d $'\0' choice < <(
+          git worktree list --porcelain -z |
+            while IFS= read -r -d $'\0' entry; do
+              case $entry in
+                'worktree '*) tree=''${entry#worktree } ;;
+                'branch '*|detached)
+                  [[ -d $tree ]] && print -rN -- "''${entry#branch refs/heads/}"$'\t'"$tree"
+                  ;;
+              esac
+            done | fzf --read0 --print0 --no-multi --prompt='Worktree> '
+        ) || return 1
+        cd -- "''${choice#*$'\t'}"
+      }
+
+      gnew() {
+        if (( $# < 1 || $# > 2 )); then
+          print -u2 'usage: gnew <branch> [start-point]'
+          return 2
+        fi
+
+        # The main checkout is always listed first, even from a linked worktree.
+        local main dir
+        IFS= read -r -d $'\0' main < <(git worktree list --porcelain -z) || return 1
+        main=''${main#worktree }
+        dir="$HOME/w/''${main:t}-''${1//\//-}"
+        git worktree add --no-track -b "$1" -- "$dir" "''${2-HEAD}" && cd -- "$dir"
+      }
 
       gc() {
         emulate -L zsh
