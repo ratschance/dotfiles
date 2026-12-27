@@ -12,8 +12,4 @@
     aerospace
     ghostty-bin
   ];
-
-  programs.zsh.shellAliases = {
-    hms = "home-manager switch --flake $HOME'/projects/dotfiles/home-manager#cr@mac'";
-  };
 }
